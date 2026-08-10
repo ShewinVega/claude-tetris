@@ -51,6 +51,8 @@ jobs:
                - Anything unclear that would block implementation, if applicable.
                Make explicit in the comment that this is a diagnosis to prepare a future
                PR, not the implementation itself.
+               Write the comment in Spanish, formatted in Markdown that GitHub can render
+               correctly (headings, lists, and inline code spans as appropriate).
 
           claude_args: |
             --allowed-tools "Bash(gh issue view:*),Bash(gh issue edit:*),Bash(gh issue comment:*),Bash(gh label create:*),Bash(gh label list:*)"
