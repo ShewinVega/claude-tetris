@@ -28,6 +28,25 @@ const PIECES = [
 
 const LINE_SCORES = [0, 100, 300, 500, 800];
 
+const NEON_COLORS = COLORS.map((c, i) => {
+  if (i === 0) return null;
+  const palette = ['#00e5ff', '#ffea00', '#e040fb', '#00e676', '#ff1744', '#2979ff', '#ff9100'];
+  return palette[(i - 1) % palette.length];
+});
+
+const PASTEL_COLORS = COLORS.map((c, i) => {
+  if (i === 0) return null;
+  const palette = ['#a8dadc', '#ffe5b4', '#d8bfd8', '#b5ead7', '#ffb3ba', '#bde0fe', '#ffdac1'];
+  return palette[(i - 1) % palette.length];
+});
+
+const SKINS = {
+  retro: { colors: COLORS, rounded: false, glow: false, pattern: false },
+  neon: { colors: NEON_COLORS, rounded: false, glow: true, pattern: false },
+  pastel: { colors: PASTEL_COLORS, rounded: true, glow: false, pattern: false },
+  pixel: { colors: COLORS, rounded: false, glow: false, pattern: true },
+};
+
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
 const nextCanvas = document.getElementById('next-canvas');
@@ -40,10 +59,13 @@ const overlayTitle = document.getElementById('overlay-title');
 const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
 const themeSwitch = document.getElementById('theme-switch');
+const skinSelect = document.getElementById('skin-select');
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
+let currentSkin = 'retro';
 
 const THEME_KEY = 'tetris-theme';
+const SKIN_KEY = 'tetris-skin';
 
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
@@ -57,6 +79,31 @@ function initTheme() {
     localStorage.setItem(THEME_KEY, theme);
     applyTheme(theme);
   });
+}
+
+function applySkin(skinName) {
+  currentSkin = SKINS[skinName] ? skinName : 'retro';
+  document.documentElement.setAttribute('data-skin', currentSkin);
+  skinSelect.value = currentSkin;
+  draw();
+  drawNext();
+}
+
+function initSkin() {
+  const stored = localStorage.getItem(SKIN_KEY);
+  applySkin(SKINS[stored] ? stored : 'retro');
+  skinSelect.addEventListener('change', () => {
+    localStorage.setItem(SKIN_KEY, skinSelect.value);
+    applySkin(skinSelect.value);
+  });
+}
+
+function shadeColor(hex, percent) {
+  const num = parseInt(hex.slice(1), 16);
+  const r = Math.min(255, Math.max(0, (num >> 16) + Math.round(255 * (percent / 100))));
+  const g = Math.min(255, Math.max(0, ((num >> 8) & 0xff) + Math.round(255 * (percent / 100))));
+  const b = Math.min(255, Math.max(0, (num & 0xff) + Math.round(255 * (percent / 100))));
+  return `#${(1 << 24 | r << 16 | g << 8 | b).toString(16).slice(1)}`;
 }
 
 function createBoard() {
@@ -175,13 +222,45 @@ function updateHUD() {
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
+  const def = SKINS[currentSkin] || SKINS.retro;
+  const color = def.colors[colorIndex];
+  context.save();
   context.globalAlpha = alpha ?? 1;
+  if (def.glow) {
+    context.shadowColor = color;
+    context.shadowBlur = 12;
+  }
   context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
+  const px = x * size + 1, py = y * size + 1, s = size - 2;
+  if (def.rounded) {
+    context.beginPath();
+    context.roundRect(px, py, s, s, 6);
+    context.fill();
+  } else {
+    context.fillRect(px, py, s, s);
+  }
+  if (def.pattern) {
+    // pixel-art dither overlay: 4x4 sub-grid, alternating shaded cells
+    const cell = s / 4;
+    const shaded = shadeColor(color, -15);
+    context.fillStyle = shaded;
+    for (let gr = 0; gr < 4; gr++) {
+      for (let gc = 0; gc < 4; gc++) {
+        if ((gr + gc) % 2 === 0) {
+          context.fillRect(px + gc * cell, py + gr * cell, cell, cell);
+        }
+      }
+    }
+  }
   context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+  if (def.rounded) {
+    context.beginPath();
+    context.roundRect(px + 3, py + 3, s - 6, 3, 3);
+    context.fill();
+  } else {
+    context.fillRect(px, py, s, 4);
+  }
+  context.restore();
   context.globalAlpha = 1;
 }
 
@@ -321,3 +400,4 @@ restartBtn.addEventListener('click', init);
 
 initTheme();
 init();
+initSkin();

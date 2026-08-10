@@ -50,6 +50,11 @@
   --btn-hover: #5c7ce8;
 }
 
+:root[data-skin="neon"] {
+  --board-bg: #000000;
+  --grid-color: #001a1a;
+}
+
 body {
   background: var(--bg);
   color: var(--fg);
@@ -158,6 +163,21 @@ kbd {
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
+}
+
+.skin-toggle {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#skin-select {
+  background: var(--kbd-bg);
+  color: var(--kbd-text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-size: 12px;
 }
 
 .switch {
