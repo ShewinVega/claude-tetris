@@ -222,6 +222,54 @@ kbd {
   flex-direction: column;
   gap: 12px;
   align-items: center;
+  overflow-y: auto;
+  max-height: 92%;
+}
+
+#pause-menu-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(220px, 100%);
+}
+
+.hidden {
+  display: none;
+}
+
+#pause-menu-content.hidden {
+  display: none;
+}
+
+.menu-btn {
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.menu-btn:hover {
+  background: var(--btn-hover);
+}
+
+.level-select-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#start-level-select {
+  background: var(--kbd-bg);
+  color: var(--kbd-text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-size: 13px;
 }
 
 #overlay-title {

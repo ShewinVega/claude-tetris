@@ -40,10 +40,17 @@ const overlayTitle = document.getElementById('overlay-title');
 const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
 const themeSwitch = document.getElementById('theme-switch');
+const pauseMenuContent = document.getElementById('pause-menu-content');
+const pauseResumeBtn = document.getElementById('pause-resume-btn');
+const pauseRestartBtn = document.getElementById('pause-restart-btn');
+const pauseControlsToggleBtn = document.getElementById('pause-controls-toggle-btn');
+const pauseControlsList = document.getElementById('pause-controls-list');
+const startLevelSelect = document.getElementById('start-level-select');
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 
 const THEME_KEY = 'tetris-theme';
+const START_LEVEL_KEY = 'tetris-start-level';
 
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
@@ -56,6 +63,19 @@ function initTheme() {
     const theme = themeSwitch.checked ? 'light' : 'dark';
     localStorage.setItem(THEME_KEY, theme);
     applyTheme(theme);
+  });
+}
+
+function getStoredStartLevel() {
+  const parsed = parseInt(localStorage.getItem(START_LEVEL_KEY), 10);
+  if (isNaN(parsed) || parsed < 1 || parsed > 10) return 1;
+  return parsed;
+}
+
+function initStartLevelSelector() {
+  startLevelSelect.value = getStoredStartLevel();
+  startLevelSelect.addEventListener('change', () => {
+    localStorage.setItem(START_LEVEL_KEY, startLevelSelect.value);
   });
 }
 
@@ -249,11 +269,15 @@ function togglePause() {
   if (!paused) {
     lastTime = performance.now();
     loop(lastTime);
+    overlay.classList.add('hidden');
+    pauseMenuContent.classList.add('hidden');
+    pauseControlsList.classList.add('hidden');
   } else {
     cancelAnimationFrame(animId);
     overlayTitle.textContent = 'PAUSA';
     overlayScore.textContent = '';
     overlay.classList.remove('hidden');
+    pauseMenuContent.classList.remove('hidden');
   }
 }
 
@@ -278,22 +302,24 @@ function init() {
   board = createBoard();
   score = 0;
   lines = 0;
-  level = 1;
+  level = getStoredStartLevel();
   paused = false;
   gameOver = false;
-  dropInterval = 1000;
+  dropInterval = Math.max(100, 1000 - (level - 1) * 90);
   dropAccum = 0;
   lastTime = performance.now();
   next = randomPiece();
   spawn();
   updateHUD();
   overlay.classList.add('hidden');
+  pauseMenuContent.classList.add('hidden');
+  pauseControlsList.classList.add('hidden');
   cancelAnimationFrame(animId);
   animId = requestAnimationFrame(loop);
 }
 
 document.addEventListener('keydown', e => {
-  if (e.code === 'KeyP') { togglePause(); return; }
+  if (e.code === 'KeyP' || e.code === 'Escape') { togglePause(); return; }
   if (paused || gameOver) return;
   switch (e.code) {
     case 'ArrowLeft':
@@ -318,6 +344,12 @@ document.addEventListener('keydown', e => {
 });
 
 restartBtn.addEventListener('click', init);
+pauseResumeBtn.addEventListener('click', togglePause);
+pauseRestartBtn.addEventListener('click', init);
+pauseControlsToggleBtn.addEventListener('click', () => {
+  pauseControlsList.classList.toggle('hidden');
+});
 
 initTheme();
+initStartLevelSelector();
 init();
