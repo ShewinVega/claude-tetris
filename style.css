@@ -246,7 +246,7 @@ kbd {
   border-radius: 4px;
 }
 
-.overlay.hidden {
+.hidden {
   display: none;
 }
 
@@ -363,4 +363,111 @@ kbd {
 .pause-controls.hidden,
 .pause-menu.hidden {
   display: none;
+}
+
+/* ---- Records ---- */
+.records-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: none;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 12px;
+}
+
+.records-list li {
+  display: flex;
+  gap: 8px;
+  color: var(--fg);
+}
+
+.records-list .rec-rank {
+  color: var(--label-color);
+  width: 14px;
+}
+
+.records-list .rec-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.records-list .rec-score {
+  color: var(--value-color);
+  font-weight: 700;
+}
+
+.records-list li.highlight {
+  color: var(--overlay-title-color);
+}
+
+.records-list li.highlight .rec-score {
+  color: var(--overlay-title-color);
+}
+
+.records-empty {
+  color: var(--control-text);
+  font-size: 12px;
+}
+
+.records-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--control-text);
+}
+
+.records-stats strong {
+  color: var(--value-color);
+}
+
+.reset-btn {
+  align-self: flex-start;
+  background: transparent;
+  border: 1px solid var(--kbd-border);
+  color: var(--control-text);
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.reset-btn:hover {
+  border-color: var(--overlay-title-color);
+  color: var(--overlay-title-color);
+}
+
+.overlay-box .records-list {
+  width: 200px;
+}
+
+.save-score-form {
+  display: flex;
+  gap: 6px;
+  width: 200px;
+}
+
+.save-score-form input {
+  flex: 1;
+  min-width: 0;
+  background: var(--kbd-bg);
+  border: 1px solid var(--kbd-border);
+  color: var(--fg);
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 13px;
+}
+
+.save-score-form button {
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  border: none;
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
 }
