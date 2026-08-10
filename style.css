@@ -222,6 +222,8 @@ kbd {
   flex-direction: column;
   gap: 12px;
   align-items: center;
+  overflow-y: auto;
+  max-height: 92%;
 }
 
 #overlay-title {
@@ -253,4 +255,66 @@ kbd {
 
 #restart-btn:hover {
   background: var(--btn-hover);
+}
+
+/* ---- Leaderboard / récords ---- */
+.name-entry {
+  display: flex;
+  gap: 6px;
+}
+
+#player-name-input {
+  flex: 1;
+  background: var(--kbd-bg);
+  color: var(--fg);
+  border: 1px solid var(--kbd-border);
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 13px;
+}
+
+#new-record-badge {
+  color: var(--overlay-title-color);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+#leaderboard-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(220px, 100%);
+  margin-top: 10px;
+  border-top: 1px solid var(--kbd-border);
+  padding-top: 10px;
+}
+
+#leaderboard-list {
+  list-style: decimal inside;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+#leaderboard-list li.highlight {
+  color: var(--value-color);
+  font-weight: 700;
+}
+
+.stats-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--control-text);
+}
+
+#reset-records-btn {
+  background: transparent;
+  border: 1px solid var(--kbd-border);
+  color: var(--control-text);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 11px;
+  cursor: pointer;
 }

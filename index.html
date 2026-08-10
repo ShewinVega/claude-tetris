@@ -56,6 +56,22 @@
       <div class="overlay-box">
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
+        <div id="gameover-content" class="hidden">
+          <p id="new-record-badge" class="hidden">¡Nuevo récord!</p>
+          <div class="name-entry">
+            <input id="player-name-input" maxlength="10" placeholder="Tu nombre" />
+            <button id="save-score-btn">Guardar</button>
+          </div>
+        </div>
+        <div id="leaderboard-panel">
+          <h3>TOP 5</h3>
+          <ol id="leaderboard-list"></ol>
+          <div class="stats-row">
+            <span>Mejor combo: <span id="best-combo-value">0</span></span>
+            <span>Máx. líneas: <span id="max-lines-value">0</span></span>
+          </div>
+          <button id="reset-records-btn">Reiniciar récords</button>
+        </div>
         <button id="restart-btn">Reiniciar</button>
       </div>
     </div>
