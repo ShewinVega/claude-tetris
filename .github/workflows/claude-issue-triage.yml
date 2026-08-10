@@ -1,0 +1,56 @@
+name: Claude Issue Triage
+
+on:
+  issues:
+    types: [opened, edited]
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Run Claude Issue Triage
+        id: claude-triage
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+          prompt: |
+            Analyze issue #${{ github.event.issue.number }} ("${{ github.event.issue.title }}")
+            in the claude-tetris repository: a vanilla JavaScript Tetris game (HTML5 Canvas,
+            no build step, no dependencies, no tests). Game logic lives entirely in game.js
+            (~300 lines): board/piece state, collide() for collision detection, rotateCW()
+            and tryRotate() for rotation + wall kicks, lockPiece()/merge()/clearLines() for
+            locking and line clears, spawn() for piece spawning and game-over detection.
+
+            Your tasks:
+            1. Read the issue title and body (`gh issue view ${{ github.event.issue.number }}`)
+               to understand what is being reported or requested.
+            2. Check existing comments on the issue first, so you don't repeat a diagnosis
+               you already posted on a previous "edited" trigger unless the issue content
+               changed in a way that materially changes your analysis.
+            3. Assign labels from this fixed list only: bug, enhancement, question,
+               documentation, gameplay, rendering, performance, controls. Pick every label
+               that applies (usually 1-2). If a label from this list doesn't exist yet in
+               the repo, create it first with `gh label create "<name>" --color <hex>`
+               (idempotent - ignore "already exists" errors), then apply it with
+               `gh issue edit ${{ github.event.issue.number }} --add-label "<name>"`.
+            4. Post one comment (`gh issue comment ${{ github.event.issue.number }} --body "..."`)
+               with a general diagnosis, not a fix:
+               - Likely root cause (for bugs) or the scope/intent (for feature requests).
+               - Which specific function(s)/area(s) of game.js are likely involved.
+               - Anything unclear that would block implementation, if applicable.
+               Make explicit in the comment that this is a diagnosis to prepare a future
+               PR, not the implementation itself.
+
+          claude_args: |
+            --allowed-tools "Bash(gh issue view:*),Bash(gh issue edit:*),Bash(gh issue comment:*),Bash(gh label create:*),Bash(gh label list:*)"
